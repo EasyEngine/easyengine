@@ -351,14 +351,30 @@ class Utils {
 			}
 		}
 
-		$ee_log_written = self::write_config( self::EE_LOG_CONFIG_FILE, self::get_ee_log_config() );
-		$sites_written  = self::write_config( self::SITES_CONFIG_FILE, self::get_sites_config() );
-		$proxy_written  = self::write_config( self::NGINX_PROXY_CONFIG_FILE, self::get_nginx_proxy_config() );
+		$configs = [
+			self::EE_LOG_CONFIG_FILE      => self::get_ee_log_config(),
+			self::SITES_CONFIG_FILE       => self::get_sites_config(),
+			self::NGINX_PROXY_CONFIG_FILE => self::get_nginx_proxy_config(),
+		];
+		$states  = [];
 
-		if ( $ee_log_written && $sites_written && $proxy_written && self::validate_configs( self::get_config_files() ) ) {
-			self::cleanup_legacy_configs();
-			self::force_rotate_configs( self::get_config_files() );
+		foreach ( $configs as $file => $content ) {
+			$states[ $file ] = self::write_config( $file, $content );
 		}
+
+		if ( in_array( false, $states, true ) ) {
+			return;
+		}
+
+		$written = array_keys( array_diff( $states, [ 'unchanged' ] ) );
+		if ( ! self::validate_configs( $written ) ) {
+			return;
+		}
+
+		self::cleanup_legacy_configs();
+
+		// Only a new config rotates now; a changed rule takes effect at the next scheduled run.
+		self::force_rotate_configs( array_keys( $states, 'created', true ) );
 	}
 
 	/**
@@ -406,20 +422,22 @@ class Utils {
 	 *
 	 * @param string $file Config file path.
 	 * @param string $content Config content.
-	 * @return bool
+	 * @return string|false 'unchanged', 'created' or 'updated', or false when it can't be written.
 	 */
 	private static function write_config( $file, $content ) {
 
-		if ( file_exists( $file ) && is_readable( $file ) && $content === file_get_contents( $file ) ) {
-			return true;
+		$exists = file_exists( $file );
+
+		if ( $exists && is_readable( $file ) && $content === file_get_contents( $file ) ) {
+			return 'unchanged';
 		}
 
-		if ( file_exists( $file ) && ! is_writable( $file ) ) {
+		if ( $exists && ! is_writable( $file ) ) {
 			\EE::warning( 'EasyEngine logrotate config is not writable: ' . $file );
 			return false;
 		}
 
-		if ( ! file_exists( $file ) && ! is_writable( dirname( $file ) ) ) {
+		if ( ! $exists && ! is_writable( dirname( $file ) ) ) {
 			\EE::warning( 'EasyEngine logrotate config directory is not writable: ' . dirname( $file ) );
 			return false;
 		}
@@ -435,7 +453,7 @@ class Utils {
 
 		\EE::debug( 'EasyEngine logrotate config written: ' . $file );
 
-		return true;
+		return $exists ? 'updated' : 'created';
 	}
 
 	/**
@@ -466,7 +484,7 @@ class Utils {
 	}
 
 	/**
-	 * Force rotate EasyEngine logs once after setup or update.
+	 * Force rotate EasyEngine logs once after their config is first set up.
 	 *
 	 * @param array $files Config files.
 	 * @return bool
@@ -490,20 +508,6 @@ class Utils {
 		}
 
 		return $is_rotated;
-	}
-
-	/**
-	 * Return generated EasyEngine logrotate config files.
-	 *
-	 * @return array
-	 */
-	private static function get_config_files() {
-
-		return [
-			self::EE_LOG_CONFIG_FILE,
-			self::SITES_CONFIG_FILE,
-			self::NGINX_PROXY_CONFIG_FILE,
-		];
 	}
 
 	/**
