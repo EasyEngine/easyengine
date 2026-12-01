@@ -356,25 +356,24 @@ class Utils {
 			self::SITES_CONFIG_FILE       => self::get_sites_config(),
 			self::NGINX_PROXY_CONFIG_FILE => self::get_nginx_proxy_config(),
 		];
-		$states  = [];
+		$all_in_place = true;
+		$created      = [];
 
 		foreach ( $configs as $file => $content ) {
-			$states[ $file ] = self::write_config( $file, $content );
+			$state        = self::write_config( $file, $content );
+			$all_in_place = $all_in_place && false !== $state;
+			if ( 'created' === $state ) {
+				$created[] = $file;
+			}
 		}
 
-		if ( in_array( false, $states, true ) ) {
-			return;
+		// Legacy configs go only once every replacement is in place, or their logs would stop rotating.
+		if ( $all_in_place ) {
+			self::cleanup_legacy_configs();
 		}
-
-		$written = array_keys( array_diff( $states, [ 'unchanged' ] ) );
-		if ( ! self::validate_configs( $written ) ) {
-			return;
-		}
-
-		self::cleanup_legacy_configs();
 
 		// Only a new config rotates now; a changed rule takes effect at the next scheduled run.
-		self::force_rotate_configs( array_keys( $states, 'created', true ) );
+		self::force_rotate_configs( $created );
 	}
 
 	/**
@@ -442,45 +441,43 @@ class Utils {
 			return false;
 		}
 
-		if ( false === file_put_contents( $file, $content ) ) {
+		// Validated before it replaces the config, so a rejected rule never lands and the next run retries it.
+		// The trailing ~ is in logrotate's tabooext, so a run in between never reads the new file.
+		$new = $file . '.ee-new~';
+
+		if ( false === file_put_contents( $new, $content ) || ! chmod( $new, 0644 ) ) {
 			\EE::warning( 'Unable to write EasyEngine logrotate config: ' . $file );
-			return false;
+		} elseif ( self::validate_config( $new ) && rename( $new, $file ) ) {
+			\EE::debug( 'EasyEngine logrotate config written: ' . $file );
+
+			return $exists ? 'updated' : 'created';
 		}
 
-		if ( ! chmod( $file, 0644 ) ) {
-			\EE::warning( 'Unable to set permissions on EasyEngine logrotate config: ' . $file );
+		if ( file_exists( $new ) ) {
+			unlink( $new );
 		}
 
-		\EE::debug( 'EasyEngine logrotate config written: ' . $file );
-
-		return $exists ? 'updated' : 'created';
+		return false;
 	}
 
 	/**
-	 * Validate generated logrotate configs.
+	 * Validate a generated logrotate config.
 	 *
-	 * @param array $files Config files.
+	 * @param string $file Config file path.
 	 * @return bool
 	 */
-	private static function validate_configs( array $files ) {
+	private static function validate_config( $file ) {
 
-		$is_valid = true;
+		$result = \EE::launch( 'logrotate -d ' . escapeshellarg( $file ) . ' 2>&1', false, true );
 
-		foreach ( $files as $file ) {
-			$command = 'logrotate -d ' . escapeshellarg( $file ) . ' 2>&1';
-			$result  = \EE::launch( $command, false, true );
-
-			if ( 0 === $result->return_code ) {
-				\EE::debug( 'EasyEngine logrotate config validated: ' . $file );
-				continue;
-			}
-
-			$message = trim( $result->stdout );
-			\EE::warning( 'Unable to validate EasyEngine logrotate config: ' . $file . ( $message ? '. ' . $message : '' ) );
-			$is_valid = false;
+		if ( 0 === $result->return_code ) {
+			return true;
 		}
 
-		return $is_valid;
+		$message = trim( $result->stdout );
+		\EE::warning( 'Unable to validate EasyEngine logrotate config: ' . $file . ( $message ? '. ' . $message : '' ) );
+
+		return false;
 	}
 
 	/**
