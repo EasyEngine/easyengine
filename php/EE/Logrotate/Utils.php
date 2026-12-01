@@ -442,8 +442,8 @@ class Utils {
 		}
 
 		// Validated before it replaces the config, so a rejected rule never lands and the next run retries it.
-		// The trailing ~ is in logrotate's tabooext, so a run in between never reads the new file.
-		$new = $file . '.ee-new~';
+		// The pid keeps concurrent runs apart; the trailing ~ is in logrotate's tabooext, so logrotate never reads it.
+		$new = $file . '.ee-new-' . getmypid() . '~';
 
 		if ( false === file_put_contents( $new, $content ) || ! chmod( $new, 0644 ) ) {
 			\EE::warning( 'Unable to write EasyEngine logrotate config: ' . $file );
