@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "363685635ac57fdb8ae1ebb1ea72c2e3",
+    "content-hash": "f985ea98885afb451909aae0380f2c27",
     "packages": [
         {
             "name": "acmephp/core",
@@ -1193,16 +1193,16 @@
         },
         {
             "name": "easyengine/site-command",
-            "version": "v3.11.2",
+            "version": "v3.11.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/EasyEngine/site-command.git",
-                "reference": "6c36012f3efeab7dcc25f632b0ead215a5b244c6"
+                "reference": "4a62dde1597f41b51734aa13b09a4f5d6df81fa5"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/EasyEngine/site-command/zipball/6c36012f3efeab7dcc25f632b0ead215a5b244c6",
-                "reference": "6c36012f3efeab7dcc25f632b0ead215a5b244c6",
+                "url": "https://api.github.com/repos/EasyEngine/site-command/zipball/4a62dde1597f41b51734aa13b09a4f5d6df81fa5",
+                "reference": "4a62dde1597f41b51734aa13b09a4f5d6df81fa5",
                 "shasum": ""
             },
             "require": {
@@ -1265,9 +1265,9 @@
             "homepage": "https://github.com/easyengine/site-command",
             "support": {
                 "issues": "https://github.com/EasyEngine/site-command/issues",
-                "source": "https://github.com/EasyEngine/site-command/tree/v3.11.2"
+                "source": "https://github.com/EasyEngine/site-command/tree/v3.11.3"
             },
-            "time": "2026-12-01T00:38:49+00:00"
+            "time": "2026-12-03T00:57:25+00:00"
         },
         {
             "name": "easyengine/site-type-php",
