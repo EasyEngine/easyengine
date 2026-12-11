@@ -171,6 +171,10 @@ function find_file_upward( $files, $dir = null, $stop_check = null ) {
  * @return bool
  */
 function is_changeable_by_others( $path ) {
+	// Config loads before the requirements check, which then reports the missing posix extension.
+	if ( ! function_exists( 'posix_geteuid' ) ) {
+		return true;
+	}
 	$owners = array( 0, posix_geteuid() );
 	for ( $dir = $path; ; $dir = $parent ) {
 		$stat = stat( $dir );
