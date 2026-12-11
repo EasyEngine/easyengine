@@ -82,7 +82,38 @@ Feature: Global and project config files
     Then the command should exit with code 0
     And STDOUT should be valid json
     And STDOUT should not contain "project@example.test"
-    And STDERR should contain "Warning: Ignoring {TMP}/project/ee.yml: another user can change it or one of its parent directories."
+    And STDERR should contain "Warning: Ignoring config file {TMP}/project/ee.yml: it is missing, or another user can change it or one of its parent directories."
+
+  Scenario: A symlink planted by another user is ignored even when it points at a root-owned file
+    Given a file "{TMP}/admin/ee.yml" with:
+      """
+      le-mail: admin@example.test
+      """
+    And the directory "{TMP}/site" exists
+    When I run 'ln -s {TMP}/admin/ee.yml {TMP}/site/ee.yml && chown -h 33 {TMP}/site/ee.yml && chown 33 {TMP}/site && cd {TMP}/site && EE_CONFIG_PATH={TMP}/config.yml {EE} cli param-dump --with-values'
+    Then the command should exit with code 0
+    And STDOUT should not contain "admin@example.test"
+    And STDERR should contain "Warning: Ignoring config file {TMP}/site/ee.yml"
+
+  Scenario: An inherited config file another user owns is ignored, and a relative inherit is read from the config file's directory
+    Given a file "{TMP}/project/base.yml" with:
+      """
+      le-mail: base@example.test
+      """
+    And a file "{TMP}/project/ee.yml" with:
+      """
+      _:
+        inherit: base.yml
+      """
+    And a file "{TMP}/project/sub/base.yml" with:
+      """
+      le-mail: sub@example.test
+      """
+    When I run 'cd {TMP}/project/sub && EE_CONFIG_PATH={TMP}/config.yml {EE} cli param-dump --with-values'
+    Then the json in STDOUT at "le-mail.current" should be "base@example.test"
+    When I run 'chown 33 {TMP}/project/base.yml && cd {TMP}/project && EE_CONFIG_PATH={TMP}/config.yml {EE} cli param-dump --with-values'
+    Then STDOUT should not contain "base@example.test"
+    And STDERR should contain "Warning: Ignoring config file {TMP}/project/base.yml"
 
   Scenario: A runtime flag overrides the project config
     Given a file "{TMP}/project/ee.yml" with:
