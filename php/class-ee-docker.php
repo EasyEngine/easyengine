@@ -32,6 +32,11 @@ class EE_DOCKER {
 				}
 			}
 
+			// Root's docker-compose runs this file, so it must not reach the site's own writable files.
+			if ( in_array( '..', explode( '/', $custom_compose ), true ) ) {
+				EE::error( 'custom-compose must be a file inside ' . SITE_CUSTOM_DOCKER_COMPOSE_DIR . "/, without '..': " . $custom_compose );
+			}
+
 			$custom_compose_path = SITE_CUSTOM_DOCKER_COMPOSE_DIR . '/' . $custom_compose;
 			if ( SITE_CUSTOM_DOCKER_COMPOSE === $custom_compose ) {
 				if ( $fs->exists( SITE_CUSTOM_DOCKER_COMPOSE ) ) {
