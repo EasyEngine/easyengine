@@ -163,6 +163,52 @@ function find_file_upward( $files, $dir = null, $stop_check = null ) {
 	return null;
 }
 
+/**
+ * Whether a user other than root or the current one can change the file, or replace it through a parent directory.
+ *
+ * @param string $path Path without symlinks.
+ *
+ * @return bool
+ */
+function is_changeable_by_others( $path ) {
+	// Config loads before the requirements check, which then reports the missing posix extension.
+	if ( ! function_exists( 'posix_geteuid' ) ) {
+		return true;
+	}
+	$owners = array( 0, posix_geteuid() );
+	for ( $dir = $path; ; $dir = $parent ) {
+		$stat = stat( $dir );
+		if ( false === $stat || ! in_array( $stat['uid'], $owners, true ) ) {
+			return true;
+		}
+		// Others can add entries to a sticky directory such as /tmp, but not replace ours.
+		$sticky = $dir !== $path && ( $stat['mode'] & 01000 );
+		if ( ( $stat['mode'] & 0022 ) && ! $sticky ) {
+			return true;
+		}
+		$parent = dirname( $dir );
+		if ( $parent === $dir ) {
+			return false;
+		}
+	}
+}
+
+/**
+ * Resolved path of a file that only root or the current user can change or swap, else false.
+ *
+ * @param string $path Absolute path as found. Its own directory counts too: whoever can write there picks the file.
+ *
+ * @return string|false
+ */
+function get_trusted_file_path( $path ) {
+	$real_path = realpath( $path );
+	if ( false === $real_path || is_changeable_by_others( dirname( $path ) ) || is_changeable_by_others( $real_path ) ) {
+		return false;
+	}
+
+	return $real_path;
+}
+
 function is_path_absolute( $path ) {
 	// Windows
 	if ( isset( $path[1] ) && ':' === $path[1] ) {

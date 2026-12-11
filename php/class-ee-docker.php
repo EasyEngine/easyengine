@@ -32,6 +32,11 @@ class EE_DOCKER {
 				}
 			}
 
+			// Root's docker-compose runs this file, so it must not reach the site's own writable files.
+			if ( in_array( '..', explode( '/', $custom_compose ), true ) ) {
+				EE::error( 'custom-compose must be a file inside ' . SITE_CUSTOM_DOCKER_COMPOSE_DIR . "/, without '..': " . $custom_compose );
+			}
+
 			$custom_compose_path = SITE_CUSTOM_DOCKER_COMPOSE_DIR . '/' . $custom_compose;
 			if ( SITE_CUSTOM_DOCKER_COMPOSE === $custom_compose ) {
 				if ( $fs->exists( SITE_CUSTOM_DOCKER_COMPOSE ) ) {
@@ -295,10 +300,7 @@ class EE_DOCKER {
 
 		if ( $chdir_return_code ) {
 
-			$user_string = '';
-			if ( $user ) {
-				$user_string = empty( $user ) ? '' : "--user='$user'";
-			}
+			$user_string = empty( $user ) ? '' : '--user=' . escapeshellarg( $user );
 
 			if ( $shell_wrapper ) {
 				return EE::exec( \EE_DOCKER::docker_compose_with_custom() . " exec $tty $user_string $service $shell -c \"$command\"", $echo_stdout, $echo_stderr, $exec_obfuscate, $exit_on_error );
