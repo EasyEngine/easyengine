@@ -162,6 +162,7 @@ Core owns the runner (bootstrap, config, aliases, requirement checks, migration 
 | existing values and extra keys kept when defaults are added | config-file.feature |
 | path resolved before the defaults file exists (first run reads nothing) | config-file.feature |
 | project config `ee.yml`, from a subdirectory, `ee.local.yml` priority, runtime override, none found | config-file.feature |
+| project config another user owns (or can replace through a parent dir) ignored with a warning | config-file.feature (owner case only; group/world-writable and symlink cases are unit-level) |
 | `_: inherit:` | config-file.feature |
 | `disabled_commands` (run, help, usage, alias, a whole namespace) | config-file.feature, cli-has-command.feature |
 | per-command defaults (a `cli param-dump:` section), runtime flag wins | config-file.feature |
