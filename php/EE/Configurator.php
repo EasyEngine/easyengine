@@ -32,6 +32,11 @@ class Configurator {
 	private $aliases = array();
 
 	/**
+	 * @var string[] Inherited config files skipped because another user could change them.
+	 */
+	private $ignored_files = array();
+
+	/**
 	 * @var string ALIAS_REGEX Regex pattern used to define an alias
 	 */
 	const ALIAS_REGEX = '^@[A-Za-z0-9-_\.\-]+$';
@@ -217,7 +222,12 @@ class Configurator {
 	public function merge_yml( $path, $current_alias = null ) {
 		$yaml = self::load_yml( $path );
 		if ( ! empty( $yaml['_']['inherit'] ) ) {
-			$this->merge_yml( $yaml['_']['inherit'], $current_alias );
+			$inherit = \EE\Utils\get_trusted_file_path( $yaml['_']['inherit'] );
+			if ( $inherit ) {
+				$this->merge_yml( $inherit, $current_alias );
+			} else {
+				$this->ignored_files[] = $yaml['_']['inherit'];
+			}
 		}
 		// Prepare the base path for absolutized alias paths
 		$yml_file_dir = $path ? dirname( $path ) : false;
@@ -266,6 +276,13 @@ class Configurator {
 	}
 
 	/**
+	 * @return string[] Inherited config files that were skipped.
+	 */
+	public function get_ignored_files() {
+		return $this->ignored_files;
+	}
+
+	/**
 	 * Merge an array of values into the configurator config.
 	 *
 	 * @param array $config
@@ -307,6 +324,10 @@ class Configurator {
 
 		if ( isset( $config['path'] ) ) {
 			self::absolutize( $config['path'], $yml_file_dir );
+		}
+
+		if ( isset( $config['_']['inherit'] ) ) {
+			self::absolutize( $config['_']['inherit'], $yml_file_dir );
 		}
 
 		if ( isset( $config['require'] ) ) {

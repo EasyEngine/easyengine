@@ -328,8 +328,8 @@ class Runner {
 		}
 
 		// ee runs as root from any cwd, so a file a site user can plant or swap would configure root's commands.
-		$real_path = realpath( $project_config_path );
-		if ( false === $real_path || Utils\is_changeable_by_others( $real_path ) ) {
+		$real_path = Utils\get_trusted_file_path( $project_config_path );
+		if ( false === $real_path ) {
 			$this->_ignored_project_config    = $project_config_path;
 			$this->_project_config_path_debug = 'Ignoring project config: ' . $project_config_path;
 
@@ -920,8 +920,12 @@ class Runner {
 
 		EE::debug( $this->_global_config_path_debug, 'bootstrap' );
 		EE::debug( $this->_project_config_path_debug, 'bootstrap' );
-		if ( $this->_ignored_project_config ) {
-			EE::warning( "Ignoring {$this->_ignored_project_config}: another user can change it or one of its parent directories." );
+		// Completions run on every TAB, and their stderr lands on the prompt.
+		if ( array( 'cli', 'completions' ) !== array_slice( $this->arguments, 0, 2 ) ) {
+			$ignored = array_filter( array_merge( array( $this->_ignored_project_config ), EE::get_configurator()->get_ignored_files() ) );
+			foreach ( $ignored as $file ) {
+				EE::warning( "Ignoring config file $file: it is missing, or another user can change it or one of its parent directories." );
+			}
 		}
 		list( $logged_argv, $secrets ) = Utils\mask_secret_argv( $GLOBALS['argv'] );
 		EE::obfuscate( $secrets );

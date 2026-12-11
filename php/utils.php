@@ -189,6 +189,22 @@ function is_changeable_by_others( $path ) {
 	}
 }
 
+/**
+ * Resolved path of a file that only root or the current user can change or swap, else false.
+ *
+ * @param string $path Absolute path as found. Its own directory counts too: whoever can write there picks the file.
+ *
+ * @return string|false
+ */
+function get_trusted_file_path( $path ) {
+	$real_path = realpath( $path );
+	if ( false === $real_path || is_changeable_by_others( dirname( $path ) ) || is_changeable_by_others( $real_path ) ) {
+		return false;
+	}
+
+	return $real_path;
+}
+
 function is_path_absolute( $path ) {
 	// Windows
 	if ( isset( $path[1] ) && ':' === $path[1] ) {
