@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "f985ea98885afb451909aae0380f2c27",
+    "content-hash": "e1eade6f9750b24cb41694738555068e",
     "packages": [
         {
             "name": "acmephp/core",
@@ -199,16 +199,16 @@
         },
         {
             "name": "composer/ca-bundle",
-            "version": "1.5.14",
+            "version": "1.6.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/composer/ca-bundle.git",
-                "reference": "0c8abba0634f637bd78c4e451981da368d403463"
+                "reference": "5bb2520e8dd254a7c1fc89f5bc33cc549d01d9b1"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/composer/ca-bundle/zipball/0c8abba0634f637bd78c4e451981da368d403463",
-                "reference": "0c8abba0634f637bd78c4e451981da368d403463",
+                "url": "https://api.github.com/repos/composer/ca-bundle/zipball/5bb2520e8dd254a7c1fc89f5bc33cc549d01d9b1",
+                "reference": "5bb2520e8dd254a7c1fc89f5bc33cc549d01d9b1",
                 "shasum": ""
             },
             "require": {
@@ -255,7 +255,7 @@
             "support": {
                 "irc": "irc://irc.freenode.org/composer",
                 "issues": "https://github.com/composer/ca-bundle/issues",
-                "source": "https://github.com/composer/ca-bundle/tree/1.5.14"
+                "source": "https://github.com/composer/ca-bundle/tree/1.6.2"
             },
             "funding": [
                 {
@@ -267,24 +267,24 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-08-21T14:57:29+00:00"
+            "time": "2026-12-09T15:07:32+00:00"
         },
         {
             "name": "composer/composer",
-            "version": "2.2.30",
+            "version": "2.2.34",
             "source": {
                 "type": "git",
                 "url": "https://github.com/composer/composer.git",
-                "reference": "dcf399dbf5a5d05b54169fe2caf018152edba181"
+                "reference": "410c1d38a29b89b56e0ab3780bfd5b3789a57f4d"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/composer/composer/zipball/dcf399dbf5a5d05b54169fe2caf018152edba181",
-                "reference": "dcf399dbf5a5d05b54169fe2caf018152edba181",
+                "url": "https://api.github.com/repos/composer/composer/zipball/410c1d38a29b89b56e0ab3780bfd5b3789a57f4d",
+                "reference": "410c1d38a29b89b56e0ab3780bfd5b3789a57f4d",
                 "shasum": ""
             },
             "require": {
-                "composer/ca-bundle": "^1.0",
+                "composer/ca-bundle": "~1.4.16 || ^1.6",
                 "composer/metadata-minifier": "^1.0",
                 "composer/pcre": "^1.0",
                 "composer/semver": "^3.0",
@@ -350,7 +350,7 @@
             "support": {
                 "irc": "ircs://irc.libera.chat:6697/composer",
                 "issues": "https://github.com/composer/composer/issues",
-                "source": "https://github.com/composer/composer/tree/2.2.30"
+                "source": "https://github.com/composer/composer/tree/2.2.34"
             },
             "funding": [
                 {
@@ -362,7 +362,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-08-27T11:34:49+00:00"
+            "time": "2026-12-09T15:27:32+00:00"
         },
         {
             "name": "composer/metadata-minifier",
