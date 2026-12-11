@@ -300,10 +300,7 @@ class EE_DOCKER {
 
 		if ( $chdir_return_code ) {
 
-			$user_string = '';
-			if ( $user ) {
-				$user_string = empty( $user ) ? '' : "--user='$user'";
-			}
+			$user_string = empty( $user ) ? '' : '--user=' . escapeshellarg( $user );
 
 			if ( $shell_wrapper ) {
 				return EE::exec( \EE_DOCKER::docker_compose_with_custom() . " exec $tty $user_string $service $shell -c \"$command\"", $echo_stdout, $echo_stderr, $exec_obfuscate, $exit_on_error );
