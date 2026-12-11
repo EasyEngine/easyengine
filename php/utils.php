@@ -163,6 +163,32 @@ function find_file_upward( $files, $dir = null, $stop_check = null ) {
 	return null;
 }
 
+/**
+ * Whether a user other than root or the current one can change the file, or replace it through a parent directory.
+ *
+ * @param string $path Path without symlinks.
+ *
+ * @return bool
+ */
+function is_changeable_by_others( $path ) {
+	$owners = array( 0, posix_geteuid() );
+	for ( $dir = $path; ; $dir = $parent ) {
+		$stat = stat( $dir );
+		if ( false === $stat || ! in_array( $stat['uid'], $owners, true ) ) {
+			return true;
+		}
+		// Others can add entries to a sticky directory such as /tmp, but not replace ours.
+		$sticky = $dir !== $path && ( $stat['mode'] & 01000 );
+		if ( ( $stat['mode'] & 0022 ) && ! $sticky ) {
+			return true;
+		}
+		$parent = dirname( $dir );
+		if ( $parent === $dir ) {
+			return false;
+		}
+	}
+}
+
 function is_path_absolute( $path ) {
 	// Windows
 	if ( isset( $path[1] ) && ':' === $path[1] ) {

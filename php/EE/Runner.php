@@ -36,6 +36,8 @@ class Runner {
 
 	private $_project_config_path_debug;
 
+	private $_ignored_project_config;
+
 	private $_required_files;
 
 	public function __get( $key ) {
@@ -301,7 +303,7 @@ class Runner {
 	 * YAML file.
 	 * ee.local.yml takes priority over ee.yml.
 	 *
-	 * @return string|false
+	 * @return string|null
 	 */
 	public function get_project_config_path() {
 		$config_files = array(
@@ -321,11 +323,22 @@ class Runner {
 
 		$this->_project_config_path_debug = 'No project config found';
 
-		if ( ! empty( $project_config_path ) ) {
-			$this->_project_config_path_debug = 'Using project config: ' . $project_config_path;
+		if ( empty( $project_config_path ) ) {
+			return $project_config_path;
 		}
 
-		return $project_config_path;
+		// ee runs as root from any cwd, so a file a site user can plant or swap would configure root's commands.
+		$real_path = realpath( $project_config_path );
+		if ( false === $real_path || Utils\is_changeable_by_others( $real_path ) ) {
+			$this->_ignored_project_config    = $project_config_path;
+			$this->_project_config_path_debug = 'Ignoring project config: ' . $project_config_path;
+
+			return null;
+		}
+
+		$this->_project_config_path_debug = 'Using project config: ' . $project_config_path;
+
+		return $real_path;
 	}
 
 	/**
@@ -907,6 +920,9 @@ class Runner {
 
 		EE::debug( $this->_global_config_path_debug, 'bootstrap' );
 		EE::debug( $this->_project_config_path_debug, 'bootstrap' );
+		if ( $this->_ignored_project_config ) {
+			EE::warning( "Ignoring {$this->_ignored_project_config}: another user can change it or one of its parent directories." );
+		}
 		list( $logged_argv, $secrets ) = Utils\mask_secret_argv( $GLOBALS['argv'] );
 		EE::obfuscate( $secrets );
 		EE::obfuscate( Utils\get_secret_values( Utils\get_config_file_values() ) );

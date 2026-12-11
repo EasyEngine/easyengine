@@ -71,6 +71,19 @@ Feature: Global and project config files
     When I run 'cd {TMP}/project && EE_CONFIG_PATH={TMP}/config.yml {EE} cli param-dump --with-values'
     Then the json in STDOUT at "le-mail.current" should be "local@example.test"
 
+  Scenario: A project config another user owns is ignored with a warning
+    Given a file "{TMP}/project/ee.yml" with:
+      """
+      le-mail: project@example.test
+      cli param-dump:
+        format: var_export
+      """
+    When I run 'chown 33 {TMP}/project/ee.yml && cd {TMP}/project && EE_CONFIG_PATH={TMP}/config.yml {EE} cli param-dump --with-values'
+    Then the command should exit with code 0
+    And STDOUT should be valid json
+    And STDOUT should not contain "project@example.test"
+    And STDERR should contain "Warning: Ignoring {TMP}/project/ee.yml: another user can change it or one of its parent directories."
+
   Scenario: A runtime flag overrides the project config
     Given a file "{TMP}/project/ee.yml" with:
       """
