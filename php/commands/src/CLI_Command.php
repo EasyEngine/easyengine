@@ -333,6 +333,9 @@ class CLI_Command extends EE_Command {
 			EE::error( "md5 hash for download ({$md5_file}) is different than the release hash ({$release_hash})." );
 		}
 
+		// A scan may have started during the download. Checked before the probe below, whose `cli info` migrates the host to the new version.
+		$this->refuse_during_php_compat_scans( $temp );
+
 		EE::log( 'Updating EasyEngine to new version. This might take some time.' );
 
 		$php_binary = Utils\get_php_binary();
@@ -352,8 +355,6 @@ class CLI_Command extends EE_Command {
 			$updated_version = $newest['version'];
 		}
 		$is_quiet = ! empty( EE::get_runner()->config['quiet'] );
-		// A scan may have started during the download.
-		$this->refuse_during_php_compat_scans( $temp );
 		$mode = fileperms( $old_phar ) & 511;
 		if ( false === chmod( $temp, $mode ) ) {
 			EE::error( sprintf( 'Cannot chmod %s.', $temp ) );
