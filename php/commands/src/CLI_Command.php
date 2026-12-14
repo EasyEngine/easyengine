@@ -333,6 +333,9 @@ class CLI_Command extends EE_Command {
 			EE::error( "md5 hash for download ({$md5_file}) is different than the release hash ({$release_hash})." );
 		}
 
+		// A scan may have started during the download. Checked before the probe below, whose `cli info` migrates the host to the new version.
+		$this->refuse_during_php_compat_scans( $temp );
+
 		EE::log( 'Updating EasyEngine to new version. This might take some time.' );
 
 		$php_binary = Utils\get_php_binary();
@@ -344,6 +347,7 @@ class CLI_Command extends EE_Command {
 			EE::error( 'The downloaded PHAR is broken, try running ee cli update again.' );
 		}
 		EE::log( 'New version works. Proceeding to replace.' );
+		$this->warn_about_php_compat_scans();
 		if ( Utils\get_flag_value( $assoc_args, 'nightly' ) ) {
 			$updated_version = 'the latest nightly release';
 		} elseif ( Utils\get_flag_value( $assoc_args, 'stable' ) ) {
@@ -352,8 +356,6 @@ class CLI_Command extends EE_Command {
 			$updated_version = $newest['version'];
 		}
 		$is_quiet = ! empty( EE::get_runner()->config['quiet'] );
-		// A scan may have started during the download.
-		$this->refuse_during_php_compat_scans( $temp );
 		$mode = fileperms( $old_phar ) & 511;
 		if ( false === chmod( $temp, $mode ) ) {
 			EE::error( sprintf( 'Cannot chmod %s.', $temp ) );
@@ -398,7 +400,19 @@ class CLI_Command extends EE_Command {
 	}
 
 	/**
-	 * @return string[] Sites with a running php-compat scan container; empty when Docker can't be asked.
+	 * After the probe has migrated the host, refusing would leave the old Phar on a migrated host: only warn about a check
+	 * that started meanwhile, since it reads its classes from the Phar about to be replaced.
+	 */
+	private function warn_about_php_compat_scans() {
+		$sites = $this->running_php_compat_scans();
+		if ( ! empty( $sites ) ) {
+			$message = 'A PHP compatibility check of %s started during the update and may fail; run it again once the update has finished.';
+			EE::warning( sprintf( $message, implode( ', ', $sites ) ) );
+		}
+	}
+
+	/**
+	 * @return string[] Sites with a running php-compat scan or estimate container; empty when Docker can't be asked.
 	 */
 	private function running_php_compat_scans() {
 		$prefix = 'ee-php-compat-';
@@ -406,22 +420,25 @@ class CLI_Command extends EE_Command {
 		if ( ! Utils\check_proc_available( null, true ) ) {
 			return [];
 		}
-		// Bounded: a hung daemon must not block the update, which may be what fixes it.
-		$ps = EE::launch( 'timeout -k 5 15 docker ps --filter ' . escapeshellarg( "name=$prefix" ) . " --format '{{.Names}}'" );
+		// Estimates are unnamed and carry the site in a label. Bounded: a hung daemon must not block the update, which may be what fixes it.
+		$ps = EE::launch( 'timeout -k 5 15 docker ps --format ' . escapeshellarg( '{{.Names}} {{.Label "ee-php-compat-estimate-site"}}' ) );
 		if ( 0 !== $ps->return_code ) {
 			EE::debug( 'Could not list running php-compat scans; continuing the update.' );
 
 			return [];
 		}
 		$sites = [];
-		foreach ( preg_split( '/\R/', trim( $ps->stdout ), -1, PREG_SPLIT_NO_EMPTY ) as $name ) {
-			// The name filter matches anywhere in the name.
-			if ( 0 === strpos( $name, $prefix ) && strlen( $name ) > strlen( $prefix ) ) {
+		foreach ( preg_split( '/\R/', trim( $ps->stdout ), -1, PREG_SPLIT_NO_EMPTY ) as $line ) {
+			list( $name, $estimate_site ) = explode( ' ', $line . ' ', 2 );
+			$estimate_site                = trim( $estimate_site );
+			if ( '' !== $estimate_site ) {
+				$sites[] = $estimate_site;
+			} elseif ( 0 === strpos( $name, $prefix ) && strlen( $name ) > strlen( $prefix ) ) {
 				$sites[] = substr( $name, strlen( $prefix ) );
 			}
 		}
 
-		return $sites;
+		return array_values( array_unique( $sites ) );
 	}
 
 	/**
