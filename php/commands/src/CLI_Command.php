@@ -347,6 +347,7 @@ class CLI_Command extends EE_Command {
 			EE::error( 'The downloaded PHAR is broken, try running ee cli update again.' );
 		}
 		EE::log( 'New version works. Proceeding to replace.' );
+		$this->warn_about_php_compat_scans();
 		if ( Utils\get_flag_value( $assoc_args, 'nightly' ) ) {
 			$updated_version = 'the latest nightly release';
 		} elseif ( Utils\get_flag_value( $assoc_args, 'stable' ) ) {
@@ -396,6 +397,18 @@ class CLI_Command extends EE_Command {
 				PHP_EOL
 			)
 		);
+	}
+
+	/**
+	 * After the probe has migrated the host, refusing would leave the old Phar on a migrated host: only warn about a check
+	 * that started meanwhile, since it reads its classes from the Phar about to be replaced.
+	 */
+	private function warn_about_php_compat_scans() {
+		$sites = $this->running_php_compat_scans();
+		if ( ! empty( $sites ) ) {
+			$message = 'A PHP compatibility check of %s started during the update and may fail; run it again once the update has finished.';
+			EE::warning( sprintf( $message, implode( ', ', $sites ) ) );
+		}
 	}
 
 	/**
