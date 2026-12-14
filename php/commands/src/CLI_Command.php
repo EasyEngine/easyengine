@@ -398,7 +398,7 @@ class CLI_Command extends EE_Command {
 	}
 
 	/**
-	 * @return string[] Sites with a running php-compat scan container; empty when Docker can't be asked.
+	 * @return string[] Sites with a running php-compat scan or estimate container; empty when Docker can't be asked.
 	 */
 	private function running_php_compat_scans() {
 		$prefix = 'ee-php-compat-';
@@ -406,22 +406,25 @@ class CLI_Command extends EE_Command {
 		if ( ! Utils\check_proc_available( null, true ) ) {
 			return [];
 		}
-		// Bounded: a hung daemon must not block the update, which may be what fixes it.
-		$ps = EE::launch( 'timeout -k 5 15 docker ps --filter ' . escapeshellarg( "name=$prefix" ) . " --format '{{.Names}}'" );
+		// Estimates are unnamed and carry the site in a label. Bounded: a hung daemon must not block the update, which may be what fixes it.
+		$ps = EE::launch( 'timeout -k 5 15 docker ps --format ' . escapeshellarg( '{{.Names}} {{.Label "ee-php-compat-estimate-site"}}' ) );
 		if ( 0 !== $ps->return_code ) {
 			EE::debug( 'Could not list running php-compat scans; continuing the update.' );
 
 			return [];
 		}
 		$sites = [];
-		foreach ( preg_split( '/\R/', trim( $ps->stdout ), -1, PREG_SPLIT_NO_EMPTY ) as $name ) {
-			// The name filter matches anywhere in the name.
-			if ( 0 === strpos( $name, $prefix ) && strlen( $name ) > strlen( $prefix ) ) {
+		foreach ( preg_split( '/\R/', trim( $ps->stdout ), -1, PREG_SPLIT_NO_EMPTY ) as $line ) {
+			list( $name, $estimate_site ) = explode( ' ', $line . ' ', 2 );
+			$estimate_site                = trim( $estimate_site );
+			if ( '' !== $estimate_site ) {
+				$sites[] = $estimate_site;
+			} elseif ( 0 === strpos( $name, $prefix ) && strlen( $name ) > strlen( $prefix ) ) {
 				$sites[] = substr( $name, strlen( $prefix ) );
 			}
 		}
 
-		return $sites;
+		return array_values( array_unique( $sites ) );
 	}
 
 	/**
