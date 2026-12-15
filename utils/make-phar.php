@@ -68,14 +68,14 @@ function add_file( $phar, $path ) {
 					'\/nb\/oxymel\/',
 					'-command\/src\/',
 					'\/ee\/[^\n]+?-command\/',
-					'\/symfony\/(?!finder|polyfill-mbstring|polyfill-ctype|polyfill-php81|polyfill-php80|polyfill-php73)[^\/]+\/',
+					'\/symfony\/(?!deprecation-contracts|finder|polyfill-mbstring|polyfill-ctype|polyfill-php81|polyfill-php80|polyfill-php73)[^\/]+\/',
 					'\/(?:dealerdirect|squizlabs|wimg)\/',
 				);
 			} else {
 				$strips = array(
 					'\/(?:behat|gherkin)\/src\/',
 					'\/phpunit\/',
-					'\/symfony\/(?!console|filesystem|finder|polyfill-mbstring|polyfill-ctype|polyfill-php81|polyfill-php80|polyfill-php73|process|serializer|service-contracts)',
+					'\/symfony\/(?!console|deprecation-contracts|filesystem|finder|polyfill-mbstring|polyfill-ctype|polyfill-php81|polyfill-php80|polyfill-php73|process|serializer|service-contracts)',
 					'\/composer\/spdx-licenses\/',
 					'\/Composer\/(?:Command\/|Compiler\.php|Console\/|Downloader\/Pear|Installer\/Pear|Question\/|Repository\/Pear|SelfUpdate\/)',
 					'\/(?:dealerdirect|squizlabs|wimg)\/',
@@ -168,6 +168,7 @@ $finder
 	->in(EE_VENDOR_DIR . '/react')
 	->in(EE_VENDOR_DIR . '/composer')
 	->in(EE_VENDOR_DIR . '/cloudflare')
+	->in(EE_VENDOR_DIR . '/symfony/deprecation-contracts')
 	->in(EE_VENDOR_DIR . '/symfony/finder')
 	->in(EE_VENDOR_DIR . '/symfony/polyfill-mbstring')
 	->in(EE_VENDOR_DIR . '/symfony/polyfill-ctype')
@@ -189,6 +190,11 @@ $finder
 	->exclude('tests')
 	->exclude('Test')
 	->exclude('Tests');
+
+// Required by acmephp/core 2 (site-command); guarded so the build also works on a lock from before it.
+if ( is_dir( EE_VENDOR_DIR . '/lcobucci' ) ) {
+	$finder->in( EE_VENDOR_DIR . '/lcobucci' );
+}
 
 if ( 'cli' === BUILD ) {
 	$finder
