@@ -68,14 +68,14 @@ function add_file( $phar, $path ) {
 					'\/nb\/oxymel\/',
 					'-command\/src\/',
 					'\/ee\/[^\n]+?-command\/',
-					'\/symfony\/(?!finder|polyfill-mbstring|polyfill-ctype|polyfill-php81|polyfill-php80|polyfill-php73)[^\/]+\/',
+					'\/symfony\/(?!deprecation-contracts|finder|polyfill-mbstring|polyfill-ctype|polyfill-php81|polyfill-php80|polyfill-php73)[^\/]+\/',
 					'\/(?:dealerdirect|squizlabs|wimg)\/',
 				);
 			} else {
 				$strips = array(
 					'\/(?:behat|gherkin)\/src\/',
 					'\/phpunit\/',
-					'\/symfony\/(?!console|filesystem|finder|polyfill-mbstring|polyfill-ctype|polyfill-php81|polyfill-php80|polyfill-php73|process|serializer|service-contracts)',
+					'\/symfony\/(?!console|deprecation-contracts|filesystem|finder|polyfill-intl-grapheme|polyfill-intl-normalizer|polyfill-mbstring|polyfill-ctype|polyfill-php81|polyfill-php80|polyfill-php73|process|serializer|service-contracts|string)',
 					'\/composer\/spdx-licenses\/',
 					'\/Composer\/(?:Command\/|Compiler\.php|Console\/|Downloader\/Pear|Installer\/Pear|Question\/|Repository\/Pear|SelfUpdate\/)',
 					'\/(?:dealerdirect|squizlabs|wimg)\/',
@@ -168,6 +168,7 @@ $finder
 	->in(EE_VENDOR_DIR . '/react')
 	->in(EE_VENDOR_DIR . '/composer')
 	->in(EE_VENDOR_DIR . '/cloudflare')
+	->in(EE_VENDOR_DIR . '/symfony/deprecation-contracts')
 	->in(EE_VENDOR_DIR . '/symfony/finder')
 	->in(EE_VENDOR_DIR . '/symfony/polyfill-mbstring')
 	->in(EE_VENDOR_DIR . '/symfony/polyfill-ctype')
@@ -190,6 +191,11 @@ $finder
 	->exclude('Test')
 	->exclude('Tests');
 
+// Required by acmephp/core 2 (site-command); guarded so the build also works on a lock from before it.
+if ( is_dir( EE_VENDOR_DIR . '/lcobucci' ) ) {
+	$finder->in( EE_VENDOR_DIR . '/lcobucci' );
+}
+
 if ( 'cli' === BUILD ) {
 	$finder
 		->in(EE_VENDOR_DIR . '/wp-cli/mustangostang-spyc')
@@ -211,6 +217,10 @@ if ( 'cli' === BUILD ) {
 		->in(EE_VENDOR_DIR . '/symfony/process')
 		->in(EE_VENDOR_DIR . '/symfony/serializer')
 		->in(EE_VENDOR_DIR . '/symfony/service-contracts')
+		// Console 5.4 measures Table cells with symfony/string, which needs the intl polyfills.
+		->in(EE_VENDOR_DIR . '/symfony/string')
+		->in(EE_VENDOR_DIR . '/symfony/polyfill-intl-grapheme')
+		->in(EE_VENDOR_DIR . '/symfony/polyfill-intl-normalizer')
 		->in(EE_VENDOR_DIR . '/justinrainbow/json-schema')
 		->exclude('demo')
 		->exclude('nb/oxymel/OxymelTest.php')
