@@ -75,7 +75,7 @@ function add_file( $phar, $path ) {
 				$strips = array(
 					'\/(?:behat|gherkin)\/src\/',
 					'\/phpunit\/',
-					'\/symfony\/(?!console|deprecation-contracts|filesystem|finder|polyfill-mbstring|polyfill-ctype|polyfill-php81|polyfill-php80|polyfill-php73|process|serializer|service-contracts)',
+					'\/symfony\/(?!console|deprecation-contracts|filesystem|finder|polyfill-intl-grapheme|polyfill-intl-normalizer|polyfill-mbstring|polyfill-ctype|polyfill-php81|polyfill-php80|polyfill-php73|process|serializer|service-contracts|string)',
 					'\/composer\/spdx-licenses\/',
 					'\/Composer\/(?:Command\/|Compiler\.php|Console\/|Downloader\/Pear|Installer\/Pear|Question\/|Repository\/Pear|SelfUpdate\/)',
 					'\/(?:dealerdirect|squizlabs|wimg)\/',
@@ -217,6 +217,10 @@ if ( 'cli' === BUILD ) {
 		->in(EE_VENDOR_DIR . '/symfony/process')
 		->in(EE_VENDOR_DIR . '/symfony/serializer')
 		->in(EE_VENDOR_DIR . '/symfony/service-contracts')
+		// Console 5.4 measures Table cells with symfony/string, which needs the intl polyfills.
+		->in(EE_VENDOR_DIR . '/symfony/string')
+		->in(EE_VENDOR_DIR . '/symfony/polyfill-intl-grapheme')
+		->in(EE_VENDOR_DIR . '/symfony/polyfill-intl-normalizer')
 		->in(EE_VENDOR_DIR . '/justinrainbow/json-schema')
 		->exclude('demo')
 		->exclude('nb/oxymel/OxymelTest.php')
