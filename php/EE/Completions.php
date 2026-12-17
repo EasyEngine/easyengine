@@ -9,6 +9,7 @@ use EE\Model\Site;
 class Completions {
 
 	private $words;
+	private $cur_word;
 	private $opts = array();
 
 	public function __construct( $line, $shell ) {
@@ -45,6 +46,8 @@ class Completions {
 		list( $command, $args, $assoc_args ) = $r;
 
 		$spec = SynopsisParser::parse( $command->get_synopsis() );
+
+		$this->maybe_add_site_names( $command, $args, $spec );
 
 		foreach ( $spec as $arg ) {
 			if ( 'positional' === $arg['type'] && 'file' === $arg['name'] ) {
@@ -131,8 +134,7 @@ class Completions {
 	}
 
 	/**
-	 * Returns correct site-type for completion. Only for `site create`, type is specified in command.
-	 * For other commands, it is fetched from EE db.comp
+	 * Use the existing site's type when available, falling back to the requested or default type.
 	 */
 	private function get_site_type( $words, $default_site_type ) {
 		$type = $default_site_type;
@@ -143,9 +145,14 @@ class Completions {
 			}
 		}
 
-		if ( count( $words ) >= 3 && 'create' === $words[1] && ! preg_match( '|^--|', $words[2] ) ) {
+		if ( isset( $words[2] ) && '' !== $words[2] && 'create' !== $words[1] && ! preg_match( '|^--|', $words[2] ) ) {
 			$sitename = str_replace( array( 'https://', 'http://' ), '', $words[2] );
-			$sitetype = Site::find( $sitename, array( 'site_type' ) );
+			try {
+				$sitetype = Site::find( $sitename, array( 'site_type' ) );
+			} catch ( \Exception $e ) {
+				// The sites table may not exist before the first site is created.
+				return $type;
+			}
 
 			if ( $sitetype ) {
 				$type = $sitetype->site_type;
@@ -153,6 +160,95 @@ class Completions {
 		}
 
 		return $type;
+	}
+
+	/**
+	 * Adds existing site names when the command's next positional argument is a site name.
+	 *
+	 * Site create deliberately has no site-name completion: that argument names a new site.
+	 *
+	 * @param object $command Command being completed.
+	 * @param array  $args Arguments already supplied to the command.
+	 * @param array  $spec Parsed command synopsis.
+	 */
+	private function maybe_add_site_names( $command, array $args, array $spec ) {
+		if ( $this->is_site_create_command( $command ) || preg_match( '/^-/', $this->cur_word ) ) {
+			return;
+		}
+
+		$positional_arg = $this->get_next_positional_arg( $args, $spec );
+		if ( ! $positional_arg || ! in_array( $positional_arg['name'], array( 'site-name', 'site_name' ), true ) ) {
+			return;
+		}
+
+		foreach ( $this->get_site_names() as $site_name ) {
+			$this->add( $site_name );
+		}
+	}
+
+	/**
+	 * Determines whether the current command is `ee site create`.
+	 *
+	 * @param object $command Command being completed.
+	 * @return bool Whether the command creates a site.
+	 */
+	private function is_site_create_command( $command ) {
+		return array( 'ee', 'site', 'create' ) === \EE\Dispatcher\get_path( $command );
+	}
+
+	/**
+	 * Finds the positional argument at the cursor.
+	 *
+	 * @param array $args Arguments already supplied to the command.
+	 * @param array $spec Parsed command synopsis.
+	 * @return array|false Parsed positional argument, if one is expected.
+	 */
+	private function get_next_positional_arg( array $args, array $spec ) {
+		$args_count = count(
+			array_filter(
+				$args,
+				function ( $arg ) {
+					return '' !== $arg;
+				}
+			)
+		);
+
+		foreach ( $spec as $arg ) {
+			if ( 'positional' !== $arg['type'] ) {
+				continue;
+			}
+
+			if ( 0 === $args_count || ! empty( $arg['repeating'] ) ) {
+				return $arg;
+			}
+
+			$args_count--;
+		}
+
+		return false;
+	}
+
+	/**
+	 * Returns the existing site names in completion order.
+	 *
+	 * @return array
+	 */
+	private function get_site_names() {
+		try {
+			$sites = Site::all( array( 'site_url' ) );
+		} catch ( \Exception $e ) {
+			return array();
+		}
+
+		$site_names = array();
+		foreach ( $sites as $site ) {
+			$site_names[] = $site->site_url;
+		}
+
+		$site_names = array_values( array_unique( $site_names ) );
+		sort( $site_names, SORT_STRING );
+
+		return $site_names;
 	}
 
 	private function add( $opt ) {
