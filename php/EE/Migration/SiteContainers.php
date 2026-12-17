@@ -342,6 +342,37 @@ class SiteContainers {
 	}
 
 	/**
+	 * Reload nginx of every enabled site that caches in global redis. A failure only warns.
+	 *
+	 * nginx resolves the redis address only at (re)load, and a recreated redis container can come back on another IP.
+	 */
+	public static function reload_global_redis_sites() {
+		$where = [
+			'site_enabled' => 1,
+			'cache_host'   => GLOBAL_REDIS,
+		];
+
+		try {
+			$sites = ( new \EE_DB() )->table( 'sites' )->where( $where )->all();
+		} catch ( \Throwable $e ) {
+			EE::warning( 'Could not list the sites to reload after recreating global redis: ' . $e->getMessage() );
+
+			return;
+		}
+
+		foreach ( $sites as $site ) {
+			EE::debug( sprintf( 'Reloading nginx of %s for the recreated global redis', $site['site_url'] ) );
+			try {
+				self::reload_nginx( $site['site_fs_path'] );
+			} catch ( \Exception $e ) {
+				$problem = 'Could not reload nginx of %1$s after recreating global redis.';
+				$fix     = 'Its page cache may stay off, with slow requests, until you run `ee site reload %1$s --nginx`.';
+				EE::warning( sprintf( "$problem $fix", $site['site_url'] ) );
+			}
+		}
+	}
+
+	/**
 	 * Reload the support nginx after the site's containers are removed, so it drops the old php's IP.
 	 * Best effort: the support nginx only serves until the site's containers are back.
 	 *
