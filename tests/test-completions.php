@@ -21,12 +21,15 @@ class TestableCompletions extends Completions {
 class CompletionsTest extends PHPUnit_Framework_TestCase {
 
 	private $root;
+	private $runner_config;
 
 	protected function setUp(): void {
 		parent::setUp();
 
-		// Completion instances are constructed directly, without the full EE bootstrap.
-		EE::get_runner()->init_config();
+		$runner_config = new ReflectionProperty( 'EE\\Runner', 'config' );
+		$runner_config->setAccessible( true );
+		$this->runner_config = $runner_config->getValue( EE::get_runner() );
+		$runner_config->setValue( EE::get_runner(), array( 'disabled_commands' => array() ) );
 
 		$this->root = EE::get_root_command();
 		$this->root->add_subcommand(
@@ -37,6 +40,10 @@ class CompletionsTest extends PHPUnit_Framework_TestCase {
 
 	protected function tearDown(): void {
 		$this->root->remove_subcommand( 'completions-test-site' );
+
+		$runner_config = new ReflectionProperty( 'EE\\Runner', 'config' );
+		$runner_config->setAccessible( true );
+		$runner_config->setValue( EE::get_runner(), $this->runner_config );
 
 		parent::tearDown();
 	}
