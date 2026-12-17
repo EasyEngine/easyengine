@@ -46,6 +46,8 @@ class Completions {
 
 		$spec = SynopsisParser::parse( $command->get_synopsis() );
 
+		$this->maybe_add_site_names( $command, $args, $spec );
+
 		foreach ( $spec as $arg ) {
 			if ( 'positional' === $arg['type'] && 'file' === $arg['name'] ) {
 				$this->add( '<file> ' );
@@ -143,7 +145,7 @@ class Completions {
 			}
 		}
 
-		if ( count( $words ) >= 3 && 'create' === $words[1] && ! preg_match( '|^--|', $words[2] ) ) {
+		if ( count( $words ) >= 3 && 'create' !== $words[1] && ! preg_match( '|^--|', $words[2] ) ) {
 			$sitename = str_replace( array( 'https://', 'http://' ), '', $words[2] );
 			$sitetype = Site::find( $sitename, array( 'site_type' ) );
 
@@ -153,6 +155,95 @@ class Completions {
 		}
 
 		return $type;
+	}
+
+	/**
+	 * Adds existing site names when the command's next positional argument is a site name.
+	 *
+	 * Site create deliberately has no site-name completion: that argument names a new site.
+	 *
+	 * @param object $command Command being completed.
+	 * @param array  $args Arguments already supplied to the command.
+	 * @param array  $spec Parsed command synopsis.
+	 */
+	private function maybe_add_site_names( $command, array $args, array $spec ) {
+		if ( $this->is_site_create_command( $command ) || preg_match( '/^-/', $this->cur_word ) ) {
+			return;
+		}
+
+		$positional_arg = $this->get_next_positional_arg( $args, $spec );
+		if ( ! $positional_arg || 'site_name' !== $positional_arg['name'] ) {
+			return;
+		}
+
+		foreach ( $this->get_site_names() as $site_name ) {
+			$this->add( $site_name );
+		}
+	}
+
+	/**
+	 * Determines whether the current command is `ee site create`.
+	 *
+	 * @param object $command Command being completed.
+	 * @return bool Whether the command creates a site.
+	 */
+	private function is_site_create_command( $command ) {
+		return array( 'ee', 'site', 'create' ) === \EE\Dispatcher\get_path( $command );
+	}
+
+	/**
+	 * Finds the positional argument at the cursor.
+	 *
+	 * @param array $args Arguments already supplied to the command.
+	 * @param array $spec Parsed command synopsis.
+	 * @return array|false Parsed positional argument, if one is expected.
+	 */
+	private function get_next_positional_arg( array $args, array $spec ) {
+		$args_count = count(
+			array_filter(
+				$args,
+				function ( $arg ) {
+					return '' !== $arg;
+				}
+			)
+		);
+
+		foreach ( $spec as $arg ) {
+			if ( 'positional' !== $arg['type'] ) {
+				continue;
+			}
+
+			if ( 0 === $args_count || ! empty( $arg['repeating'] ) ) {
+				return $arg;
+			}
+
+			$args_count--;
+		}
+
+		return false;
+	}
+
+	/**
+	 * Returns the existing site names in completion order.
+	 *
+	 * @return array
+	 */
+	protected function get_site_names() {
+		try {
+			$sites = Site::all( array( 'site_url' ) );
+		} catch ( \Exception $e ) {
+			return array();
+		}
+
+		$site_names = array();
+		foreach ( $sites as $site ) {
+			$site_names[] = $site->site_url;
+		}
+
+		$site_names = array_values( array_unique( $site_names ) );
+		sort( $site_names, SORT_STRING );
+
+		return $site_names;
 	}
 
 	private function add( $opt ) {
