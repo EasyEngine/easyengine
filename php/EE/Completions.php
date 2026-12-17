@@ -9,6 +9,7 @@ use EE\Model\Site;
 class Completions {
 
 	private $words;
+	private $cur_word;
 	private $opts = array();
 
 	public function __construct( $line, $shell ) {
@@ -133,8 +134,7 @@ class Completions {
 	}
 
 	/**
-	 * Returns correct site-type for completion. Only for `site create`, type is specified in command.
-	 * For other commands, it is fetched from EE db.comp
+	 * Use the existing site's type when available, falling back to the requested or default type.
 	 */
 	private function get_site_type( $words, $default_site_type ) {
 		$type = $default_site_type;
@@ -145,9 +145,14 @@ class Completions {
 			}
 		}
 
-		if ( count( $words ) >= 3 && 'create' !== $words[1] && ! preg_match( '|^--|', $words[2] ) ) {
+		if ( isset( $words[2] ) && '' !== $words[2] && 'create' !== $words[1] && ! preg_match( '|^--|', $words[2] ) ) {
 			$sitename = str_replace( array( 'https://', 'http://' ), '', $words[2] );
-			$sitetype = Site::find( $sitename, array( 'site_type' ) );
+			try {
+				$sitetype = Site::find( $sitename, array( 'site_type' ) );
+			} catch ( \Exception $e ) {
+				// The sites table may not exist before the first site is created.
+				return $type;
+			}
 
 			if ( $sitetype ) {
 				$type = $sitetype->site_type;
@@ -228,7 +233,7 @@ class Completions {
 	 *
 	 * @return array
 	 */
-	protected function get_site_names() {
+	private function get_site_names() {
 		try {
 			$sites = Site::all( array( 'site_url' ) );
 		} catch ( \Exception $e ) {
