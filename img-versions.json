@@ -3,7 +3,7 @@
     "easyengine/cron": "v4.16.0",
     "easyengine/mailhog": "v4.6.5",
     "easyengine/mariadb": "v4.9.1",
-    "easyengine/nginx-proxy": "v4.14.1",
+    "easyengine/nginx-proxy": "v4.16.1",
     "easyengine/nginx": "v4.14.0",
     "easyengine/php": "v4.6.6",
     "easyengine/php5.6": "v4.7.4",
@@ -19,6 +19,6 @@
     "easyengine/php8.5": "v4.16.0",
     "easyengine/php8.6": "v4.15.0",
     "easyengine/postfix": "v4.14.0",
-    "easyengine/redis": "v4.14.0",
+    "easyengine/redis": "v4.16.1",
     "easyengine/newrelic-daemon": "v4.16.0"
 }
