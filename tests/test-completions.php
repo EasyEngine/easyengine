@@ -6,7 +6,7 @@ use EE\Dispatcher\CommandFactory;
 /**
  * Command used to exercise dynamic site-name completions.
  *
- * @synopsis <site_name> [--force]
+ * @synopsis <site-name> [--force]
  */
 function completions_test_site_command() {
 }
@@ -22,7 +22,12 @@ class CompletionsTest extends PHPUnit_Framework_TestCase {
 
 	private $root;
 
-	public function setUp() {
+	protected function setUp(): void {
+		parent::setUp();
+
+		// Completion instances are constructed directly, without the full EE bootstrap.
+		EE::get_runner()->init_config();
+
 		$this->root = EE::get_root_command();
 		$this->root->add_subcommand(
 			'completions-test-site',
@@ -30,8 +35,10 @@ class CompletionsTest extends PHPUnit_Framework_TestCase {
 		);
 	}
 
-	public function tearDown() {
+	protected function tearDown(): void {
 		$this->root->remove_subcommand( 'completions-test-site' );
+
+		parent::tearDown();
 	}
 
 	public function testCompletesExistingSiteNamesForSiteNameArgument() {

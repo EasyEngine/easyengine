@@ -172,7 +172,7 @@ class Completions {
 		}
 
 		$positional_arg = $this->get_next_positional_arg( $args, $spec );
-		if ( ! $positional_arg || 'site_name' !== $positional_arg['name'] ) {
+		if ( ! $positional_arg || ! in_array( $positional_arg['name'], array( 'site-name', 'site_name' ), true ) ) {
 			return;
 		}
 
