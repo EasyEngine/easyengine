@@ -190,6 +190,9 @@ class GlobalContainers {
 		}
 
 		self::wait_until_ready( $service, $container );
+		if ( GLOBAL_REDIS === $service ) {
+			SiteContainers::reload_global_redis_sites();
+		}
 		EE::debug( "Complete upgrading $container" );
 	}
 
@@ -501,15 +504,23 @@ class GlobalContainers {
 
 		chdir( EE_ROOT_DIR . '/services' );
 
-		if ( $services && ! self::compose_up( implode( ' ', $services ), $recreate ) ) {
-			throw new \Exception( 'Unable to downgrade global containers. Please check logs for more details.' );
-		}
-		$containers = array_combine( array_map( [ self::class, 'get_service_name' ], $all_global_images ), $all_global_images );
-		foreach ( $services as $service ) {
-			try {
-				self::wait_until_ready( $service, $containers[ $service ] );
-			} catch ( \Exception $e ) {
-				EE::warning( 'After restoring the previous image: ' . $e->getMessage() );
+		try {
+			if ( $services && ! self::compose_up( implode( ' ', $services ), $recreate ) ) {
+				throw new \Exception( 'Unable to downgrade global containers. Please check logs for more details.' );
+			}
+			$containers = array_combine( array_map( [ self::class, 'get_service_name' ], $all_global_images ), $all_global_images );
+			foreach ( $services as $service ) {
+				try {
+					self::wait_until_ready( $service, $containers[ $service ] );
+				} catch ( \Exception $e ) {
+					EE::warning( 'After restoring the previous image: ' . $e->getMessage() );
+				}
+			}
+		} finally {
+			// The site rollback steps ran earlier, against the redis being replaced. Compose v2 may also recreate a listed
+			// service that isn't in $recreate.
+			if ( in_array( GLOBAL_REDIS, $services, true ) ) {
+				SiteContainers::reload_global_redis_sites();
 			}
 		}
 		self::clear_pending_compose_backup( $source_path );
