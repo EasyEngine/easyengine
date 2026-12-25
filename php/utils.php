@@ -1488,15 +1488,14 @@ function delete_dir( $dir ) {
  * @return string Random Password of specified length.
  */
 function random_password( $length = 18 ) {
-	$alphabet    = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890';
-	$pass        = array();
-	$alphaLength = strlen( $alphabet ) - 1;
-	for ( $i = 0; $i < $length; $i ++ ) {
-		$n      = rand( 0, $alphaLength );
-		$pass[] = $alphabet[ $n ];
+	$alphabet  = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890';
+	$max_index = strlen( $alphabet ) - 1;
+	$pass      = '';
+	for ( $i = 0; $i < $length; $i++ ) {
+		$pass .= $alphabet[ random_int( 0, $max_index ) ];
 	}
 
-	return implode( $pass );
+	return $pass;
 }
 
 /**
