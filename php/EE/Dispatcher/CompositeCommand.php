@@ -175,11 +175,11 @@ class CompositeCommand {
 		$i = 0;
 
 		foreach ( $methods as $name => $subcommand ) {
-			$prefix = ( 0 == $i++ ) ? 'usage: ' : '   or: ';
-
 			if ( \EE::get_runner()->is_command_disabled( $subcommand ) ) {
 				continue;
 			}
+
+			$prefix = ( 0 == $i++ ) ? 'usage: ' : '   or: ';
 
 			\EE::line( $subcommand->get_usage( $prefix ) );
 		}

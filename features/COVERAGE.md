@@ -146,7 +146,7 @@ Core owns the runner (bootstrap, config, aliases, requirement checks, migration 
 | `--sites_path`, `--locale`, `--le-mail`, `--env`, `--wp-mail`, `--sysctl`, `--skip-tty`, `--custom-compose` | partly: only `--le-mail` (runtime) and `locale`/`le-mail`/`wp-mail` (file) are exercised (cli-dump.feature, config-file.feature); their effects belong to the package suites |
 | unknown command/subcommand suggestions, shorthand map (`v`, `check`), no suggestion | unknown-command.feature |
 | unknown top-level command runs the checks before the lookup | unknown-command.feature (guarded), migration.feature `@destructive`; the typo without docker is not covered yet: the checks run before the command lookup (its scenario comes back with the fix) |
-| composite command usage, disabled subcommand hidden | unknown-command.feature, config-file.feature (the usage prefix with a disabled first subcommand is not covered yet: the prefix counts the skipped subcommand, its scenario comes back with the fix) |
+| composite command usage, disabled subcommand hidden, `usage:` prefix with a disabled first subcommand | unknown-command.feature, config-file.feature |
 | missing required parameters | unknown-command.feature |
 | requirement checks: missing docker-compose, docker retry/backoff | requirements.feature |
 | failed requirement exit status | not covered yet: a failed requirement exits 0 (its scenario comes back with the fix) |
@@ -232,7 +232,6 @@ Estimated runtime: default profile about 4 minutes (help outlines about 40 s, fi
 | global-flags.feature: `--color`, `--no-color`, `color:` config, `--quiet`, `quiet:` config, success with `--quiet` (6) | `php/bootstrap.php` sets up colours and the logger before reading the config |
 | requirements.feature: help without `less` | nothing printed, exit 0 |
 | cli-has-command.feature: trailing words after a leaf | `has-command` stops at the first leaf |
-| config-file.feature: composite usage prefix | `CompositeCommand::show_usage()` counts the skipped disabled subcommand |
 | phar.feature: phar path | `EE_PHAR_PATH` is `getcwd()` |
 | unknown-command.feature: typo reported without docker | checks run before the command lookup |
 | help.feature: hint for an unknown site type | site-command: the hint repeats the bogus type |

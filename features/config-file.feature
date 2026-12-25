@@ -194,6 +194,19 @@ Feature: Global and project config files
     And STDOUT should contain "ee cli update"
     And STDOUT should not contain "ee cli version"
 
+  Scenario: The composite usage starts with "usage:" when its first subcommand is disabled
+    Given a file "{TMP}/config.yml" with:
+      """
+      locale: en_US
+      ee_installer_version: stable
+      disabled_commands:
+        - cli alias
+      """
+    When I run 'EE_CONFIG_PATH={TMP}/config.yml bin/ee cli'
+    Then the command should exit with code 0
+    And STDOUT should match "#\Ausage: ee cli check-update #"
+    And STDOUT should not contain "ee cli alias"
+
   Scenario: Disabling a command also disables its alias
     Given a file "{TMP}/config.yml" with:
       """
