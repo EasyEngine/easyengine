@@ -28,6 +28,8 @@
 	</rule>
 	<config name="testVersion" value="7.0-"/>
 
+	<rule ref="./utils/EasyEngine/Sniffs/WhiteSpace/FunctionOpeningBraceSniff.php"/>
+
 	<rule ref="WordPress-Core">
 		<exclude name="Squiz.PHP.DisallowMultipleAssignments.Found" />
 		<exclude name="WordPress.NamingConventions.ValidVariableName.NotSnakeCaseMemberVar" />
