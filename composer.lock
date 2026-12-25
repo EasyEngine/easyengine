@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e1eade6f9750b24cb41694738555068e",
+    "content-hash": "5569491b6b5a7dfe22d655f47280649a",
     "packages": [
         {
             "name": "acmephp/core",
@@ -914,16 +914,16 @@
         },
         {
             "name": "easyengine/cron-command",
-            "version": "v2.1.3",
+            "version": "v2.1.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/EasyEngine/cron-command.git",
-                "reference": "aaa84821a99ff28169b3680184a973808cb5fa4b"
+                "reference": "841c0c9de3802ca0434ac4bd3d8025128bcd56af"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/EasyEngine/cron-command/zipball/aaa84821a99ff28169b3680184a973808cb5fa4b",
-                "reference": "aaa84821a99ff28169b3680184a973808cb5fa4b",
+                "url": "https://api.github.com/repos/EasyEngine/cron-command/zipball/841c0c9de3802ca0434ac4bd3d8025128bcd56af",
+                "reference": "841c0c9de3802ca0434ac4bd3d8025128bcd56af",
                 "shasum": ""
             },
             "type": "ee-cli-package",
@@ -959,9 +959,9 @@
             "homepage": "https://github.com/easyengine/cron-command",
             "support": {
                 "issues": "https://github.com/EasyEngine/cron-command/issues",
-                "source": "https://github.com/EasyEngine/cron-command/tree/v2.1.3"
+                "source": "https://github.com/EasyEngine/cron-command/tree/v2.1.4"
             },
-            "time": "2026-11-24T12:12:09+00:00"
+            "time": "2026-12-25T02:37:19+00:00"
         },
         {
             "name": "easyengine/dash-command",
