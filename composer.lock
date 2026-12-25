@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9d73799450793bdcd8e0f14b98c7981b",
+    "content-hash": "049da894812dd0474a5bccfaffae4461",
     "packages": [
         {
             "name": "acmephp/core",
@@ -1330,16 +1330,16 @@
         },
         {
             "name": "easyengine/site-type-wp",
-            "version": "v1.14.0",
+            "version": "v1.15.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/EasyEngine/site-type-wp.git",
-                "reference": "f3e11abee37839a52a158f7dfc9f88a62cd8f791"
+                "reference": "c3a6ae07b506da7e358461ab8aaf82b174c844f8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/EasyEngine/site-type-wp/zipball/f3e11abee37839a52a158f7dfc9f88a62cd8f791",
-                "reference": "f3e11abee37839a52a158f7dfc9f88a62cd8f791",
+                "url": "https://api.github.com/repos/EasyEngine/site-type-wp/zipball/c3a6ae07b506da7e358461ab8aaf82b174c844f8",
+                "reference": "c3a6ae07b506da7e358461ab8aaf82b174c844f8",
                 "shasum": ""
             },
             "require-dev": {
@@ -1383,9 +1383,9 @@
             "homepage": "https://github.com/easyengine/site-type-wp",
             "support": {
                 "issues": "https://github.com/EasyEngine/site-type-wp/issues",
-                "source": "https://github.com/EasyEngine/site-type-wp/tree/v1.14.0"
+                "source": "https://github.com/EasyEngine/site-type-wp/tree/v1.15.0"
             },
-            "time": "2026-11-21T00:41:46+00:00"
+            "time": "2026-12-25T02:37:22+00:00"
         },
         {
             "name": "guzzlehttp/guzzle",
