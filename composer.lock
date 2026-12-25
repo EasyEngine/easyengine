@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "049da894812dd0474a5bccfaffae4461",
+    "content-hash": "bd658a4c1463fed7a7e3608c13cdec6a",
     "packages": [
         {
             "name": "acmephp/core",
@@ -815,16 +815,16 @@
         },
         {
             "name": "easyengine/auth-command",
-            "version": "v1.3.3",
+            "version": "v1.3.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/EasyEngine/auth-command.git",
-                "reference": "2bec5539c7e17391f2d7ad8b33a3eaf20dc84dde"
+                "reference": "1405f03c821200e6d30b30cd34dc246e050a30fb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/EasyEngine/auth-command/zipball/2bec5539c7e17391f2d7ad8b33a3eaf20dc84dde",
-                "reference": "2bec5539c7e17391f2d7ad8b33a3eaf20dc84dde",
+                "url": "https://api.github.com/repos/EasyEngine/auth-command/zipball/1405f03c821200e6d30b30cd34dc246e050a30fb",
+                "reference": "1405f03c821200e6d30b30cd34dc246e050a30fb",
                 "shasum": ""
             },
             "type": "ee-cli-package",
@@ -860,9 +860,9 @@
             "homepage": "https://github.com/easyengine/auth-command",
             "support": {
                 "issues": "https://github.com/EasyEngine/auth-command/issues",
-                "source": "https://github.com/EasyEngine/auth-command/tree/v1.3.3"
+                "source": "https://github.com/EasyEngine/auth-command/tree/v1.3.4"
             },
-            "time": "2026-10-14T16:07:08+00:00"
+            "time": "2026-12-25T03:47:14+00:00"
         },
         {
             "name": "easyengine/config-command",
