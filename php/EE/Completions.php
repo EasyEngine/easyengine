@@ -122,6 +122,9 @@ class Completions {
 		if ( count( $words ) > 0 && 'site' === $words[0] ) {
 			$type       = $this->get_site_type( $words, 'html' );
 			$site_types = \Site_Command::get_site_types();
+			if ( ! isset( $site_types[ $type ] ) ) {
+				return;
+			}
 
 			$command      = EE::get_root_command();
 			$callback     = $site_types[ $type ];

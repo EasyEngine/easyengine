@@ -80,7 +80,7 @@ Core owns the runner (bootstrap, config, aliases, requirement checks, migration 
 | site subcommands and `--type`-aware site options | cli-completions.feature |
 | aliases (`ee @`, `ee @alias cli ...`) | cli-completions.feature |
 | unknown command, invalid shell, missing `--line/--point` | cli-completions.feature, unknown-command.feature |
-| unknown `--type` in site completions doesn't crash | not covered yet: it dies with an uncaught `ReflectionException` (its scenario comes back with the fix) |
+| unknown `--type` in site completions doesn't crash | cli-completions.feature |
 | does not log to `ee.log` | cli-completions.feature |
 | `<file>` positional completion, site type from an existing site (`Site::find`) | not covered: no core command has a `<file>` positional; needs a site |
 
@@ -238,4 +238,3 @@ Estimated runtime: default profile about 4 minutes (help outlines about 40 s, fi
 | help.feature: hint for an unknown site type | site-command: the hint repeats the bogus type |
 | requirements.feature: self-uninstall refusal exit status | the refusal exits 0 |
 | cli-alias.feature: `@all` exit status, `@all` running group members twice (2) | the children's exit codes are ignored; `@all` also runs the group keys |
-| cli-completions.feature: unknown `--type` in site completions | uncaught `ReflectionException` |

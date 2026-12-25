@@ -82,6 +82,16 @@ Feature: ee cli completions
     Then the command should exit with code 0
     And STDOUT should be empty
 
+  Scenario: An unknown or partly typed --type completes nothing instead of crashing
+    When I run 'bin/ee cli completions --line="ee site create --type=bhnosuch --" --point=100'
+    Then the command should exit with code 0
+    And STDOUT should be empty
+    And STDERR should be empty
+    When I run 'bin/ee cli completions --line="ee site create --type=w" --point=100'
+    Then the command should exit with code 0
+    And STDOUT should be empty
+    And STDERR should be empty
+
   Scenario: Aliases from the config file are completed
     Given a file "{TMP}/config.yml" with:
       """
