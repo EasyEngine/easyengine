@@ -9,6 +9,12 @@ Feature: Requirement checks
     Then the command should exit with code 0
     And STDOUT should contain "ee cli"
 
+  Scenario: help prints the page itself when the default pager is not installed
+    Given the directory "{TMP}/emptybin" exists
+    When I run 'env -u PAGER PATH={TMP}/emptybin {PHP} {EE_ROOT}/php/boot-fs.php help cli'
+    Then the command should exit with code 0
+    And STDOUT should contain "ee cli"
+
   Scenario: cli info still works when docker is not available
     # Requirements are only probed (4 attempts, ~7s of backoff), so no migration can run.
     Given the directory "{TMP}/emptybin" exists

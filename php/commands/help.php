@@ -136,7 +136,12 @@ class Help_Command extends EE_Command {
 			2 => STDERR,
 		);
 
-		return proc_close( Utils\proc_open_compat( $pager, $descriptorspec, $pipes ) );
+		$return_code = proc_close( Utils\proc_open_compat( $pager, $descriptorspec, $pipes ) );
+		if ( 127 === $return_code ) {
+			echo $out;
+		}
+
+		return $return_code;
 	}
 
 	private static function get_initial_markdown( $command ) {

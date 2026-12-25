@@ -130,7 +130,7 @@ Core owns the runner (bootstrap, config, aliases, requirement checks, migration 
 | unknown command/subcommand errors and suggestions | help.feature |
 | `PAGER` (a `sed` pager that prefixes every line), examples section | help.feature |
 | works without docker | requirements.feature |
-| no output without `less` | not covered yet: nothing is printed and the exit status is 0 (its scenario comes back with the fix) |
+| no `less`: the page is printed without a pager | requirements.feature |
 | disabled command: error, left out of `ee help` and `ee help cli` lists | config-file.feature |
 
 ### Global parameters and runner behaviour
@@ -230,7 +230,6 @@ Estimated runtime: default profile about 4 minutes (help outlines about 40 s, fi
 |---|---|
 | requirements.feature: failed requirement exits non-zero | `check_requirements()` exits 0 after the error |
 | global-flags.feature: `--color`, `--no-color`, `color:` config, `--quiet`, `quiet:` config, success with `--quiet` (6) | `php/bootstrap.php` sets up colours and the logger before reading the config |
-| requirements.feature: help without `less` | nothing printed, exit 0 |
 | cli-has-command.feature: trailing words after a leaf | `has-command` stops at the first leaf |
 | config-file.feature: composite usage prefix | `CompositeCommand::show_usage()` counts the skipped disabled subcommand |
 | phar.feature: phar path | `EE_PHAR_PATH` is `getcwd()` |
