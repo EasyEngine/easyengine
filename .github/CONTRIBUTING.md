@@ -1,6 +1,6 @@
 # Community Guidelines
 
-This guide details how to get involved in EasyEngine commmunity. Please read this carefully.
+This guide details how to get involved in EasyEngine community. Please read this carefully.
 
 
 
@@ -31,4 +31,4 @@ When submitting your code, please follow these coding standards - http://docs.rt
 
 Developers & contributors discussion: https://gitter.im/rtCamp/easyengine
 
-Please do NOT use chat for technical support. Chat is limited to developers & contributors disucssion related to EasyEngine's future.
+Please do NOT use chat for technical support. Chat is limited to developers & contributors discussion related to EasyEngine's future.
